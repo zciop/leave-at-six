@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>6시 칼퇴 — 캘린더 방어 퍼즐</title>
+<meta name="description" content="16시부터 18시까지, 갑툭튀 요청을 막고 정시 퇴근을 지켜라. 하루 3분 캘린더 방어 퍼즐.">
+<meta name="theme-color" content="#FFF6EC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23F26B4E'/%3E%3Ctext x='50' y='68' font-size='54' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-weight='800'%3E6%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#FFF6EC; --bg2:#FBEADB; --paper:#FFFFFF; --ink:#2A241E; --ink2:#6E6257; --ink3:#A2958A;
+  --line:#EFE2D2; --coral:#F26B4E; --coral-d:#D9533A; --coral-s:#FFE7DF;
+  --sage:#4F8A6B; --sage-s:#E3F1E8; --sun:#F2B33D; --sun-s:#FFF0CF; --plum:#8B5E83; --plum-s:#F2E8F0;
+  --r:22px; --shadow:0 10px 30px rgba(120,80,40,.10), 0 2px 6px rgba(120,80,40,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:
+    radial-gradient(900px 520px at 88% -10%, #FFE2D2 0%, transparent 60%),
+    radial-gradient(700px 480px at -10% 110%, #FDEFD2 0%, transparent 60%),
+    var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  font-size:16px; line-height:1.5; letter-spacing:-.01em;
+  word-break:keep-all;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:20px 20px 48px}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.03em}
+.brand .dot{width:34px;height:34px;border-radius:12px;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:17px;font-weight:900;box-shadow:0 6px 14px rgba(242,107,78,.35)}
+.best{font-size:14px;color:var(--ink2);font-weight:600;background:var(--paper);padding:8px 14px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.best b{color:var(--coral-d)}
+
+/* ---------- start screen ---------- */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding:26px 0 10px}
+.kicker{display:inline-flex;align-items:center;gap:8px;background:var(--sun-s);color:#8A5E0E;font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px}
+h1.title{font-size:clamp(54px,8.4vw,104px);line-height:.98;letter-spacing:-.055em;font-weight:900;margin:16px 0 12px}
+h1.title span{color:var(--coral)}
+.lead{font-size:clamp(17px,1.9vw,21px);color:var(--ink2);font-weight:500;margin:0 0 24px;max-width:30ch}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--coral);color:#fff;font-weight:800;font-size:19px;padding:18px 34px;border-radius:999px;box-shadow:0 10px 24px rgba(242,107,78,.35);transition:transform .12s ease, box-shadow .12s ease}
+.cta:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(242,107,78,.4)}
+.cta:active{transform:translateY(0) scale(.98)}
+.notes{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pill{font-size:14px;font-weight:600;color:var(--ink2);background:var(--paper);border:1px solid var(--line);padding:7px 13px;border-radius:999px}
+.steps{display:grid;gap:12px}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:flex;gap:14px;align-items:center;box-shadow:var(--shadow)}
+.step .n{width:42px;height:42px;flex:0 0 42px;border-radius:14px;display:grid;place-items:center;font-size:21px;background:var(--coral-s)}
+.step:nth-child(2) .n{background:var(--sage-s)}
+.step:nth-child(3) .n{background:var(--sun-s)}
+.step b{display:block;font-size:17px;letter-spacing:-.02em}
+.step small{color:var(--ink2);font-size:14.5px;line-height:1.45;display:block}
+
+/* ---------- game screen ---------- */
+.screen{display:none}
+.screen.on{display:block;animation:rise .28s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.week{display:flex;gap:8px;margin-bottom:14px}
+.day{flex:1;text-align:center;padding:10px 0;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid var(--line);font-weight:700;color:var(--ink3);font-size:15px}
+.day.done{background:var(--sage-s);border-color:#CFE5D7;color:var(--sage)}
+.day.now{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 8px 18px rgba(42,36,30,.22)}
+.day .d{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em}
+
+.hud{display:flex;gap:12px;align-items:stretch;margin-bottom:14px;flex-wrap:wrap}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:14px 18px;box-shadow:var(--shadow);flex:1;min-width:140px}
+.stat .lbl{font-size:13px;font-weight:700;color:var(--ink3);letter-spacing:.02em}
+.stat .val{font-size:28px;font-weight:900;letter-spacing:-.04em;line-height:1.15;margin-top:2px}
+.stat.score .val{color:var(--coral-d)}
+.stat.combo .val{color:var(--plum)}
+.nerve{flex:2;min-width:230px}
+.nerve .row{display:flex;justify-content:space-between;align-items:baseline}
+.nerve .val{font-size:20px;font-weight:900}
+.bar{height:16px;border-radius:999px;background:#F4E8DA;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F26B4E 0%,#F2B33D 55%,#4F8A6B 100%);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.nerve.low .val{color:var(--coral-d)}
+
+.board{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.board-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.board-head h2{margin:0;font-size:20px;letter-spacing:-.03em;font-weight:800}
+.board-head small{color:var(--ink3);font-size:13.5px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.slot{position:relative;min-height:98px;border-radius:18px;background:#FBF4EA;border:1.5px dashed #E6D6C2;padding:10px 10px 8px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:transform .1s ease, border-color .15s, background .15s}
+.slot .t{font-size:13px;font-weight:800;color:var(--ink3);letter-spacing:.01em}
+.slot .fill{font-size:14px;font-weight:700;line-height:1.25;letter-spacing:-.02em}
+.slot.empty .fill{font-weight:500;color:#CDBFB0;font-size:13px}
+.slot.armed{border-color:var(--coral);background:#FFF1EA;cursor:pointer}
+.slot.armed:hover{transform:translateY(-2px)}
+.slot.blocked{background:var(--sage-s);border:1.5px solid #CBE3D4;color:#2F6048}
+.slot.blocked .t{color:#5C8C72}
+.slot.req{background:var(--coral-s);border:1.5px solid #F7C9BC;color:#8C3420}
+.slot.req .t{color:#C0705C}
+.slot.req.sel{box-shadow:0 0 0 3px rgba(242,107,78,.35)}
+.slot.clear{background:#F3ECE3;border:1.5px solid #E9DDCE;color:var(--ink3)}
+.slot.clear .fill{font-weight:600}
+.slot .tag{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.7);margin-right:4px;vertical-align:1px}
+.slot .em{font-size:18px;line-height:1}
+
+.cols{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:18px;box-shadow:var(--shadow)}
+.panel h3{margin:0 0 12px;font-size:17px;font-weight:800;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:baseline}
+.panel h3 small{font-size:13px;color:var(--ink3);font-weight:600}
+.reqs{display:grid;gap:8px}
+.reqcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#FBF4EA;border:1.5px solid transparent;border-radius:18px;padding:11px 14px;transition:transform .1s, background .15s, border-color .15s}
+.reqcard:hover{background:#F8EEE1}
+.reqcard .em{font-size:24px;width:36px;text-align:center;flex:0 0 36px}
+.reqcard b{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em}
+.reqcard small{color:var(--ink2);font-size:13.5px;font-weight:600}
+.reqcard .when{margin-left:auto;text-align:right;font-size:13px;font-weight:800;color:var(--ink2);white-space:nowrap}
+.reqcard .when i{display:block;font-style:normal;font-size:11px;color:var(--ink3);font-weight:700}
+.reqcard.sel{background:var(--coral-s);border-color:var(--coral)}
+.reqcard.heavy .when{color:var(--coral-d)}
+.empty-note{color:var(--ink3);font-size:14.5px;font-weight:600;padding:14px 4px;text-align:center}
+
+.tray{margin-top:12px;background:var(--ink);color:#fff;border-radius:22px;padding:14px;display:grid;gap:10px}
+.tray .who{font-size:14px;font-weight:700;opacity:.85;display:flex;justify-content:space-between;gap:8px}
+.tray .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act{border-radius:16px;padding:12px 8px;font-weight:800;font-size:15px;letter-spacing:-.02em;display:grid;gap:2px;place-items:center;transition:transform .1s, filter .15s}
+.act small{font-weight:700;font-size:12px;opacity:.85}
+.act:hover{filter:brightness(1.06)}
+.act:active{transform:scale(.97)}
+.act.rej{background:var(--coral);color:#fff}
+.act.def{background:#4B443C;color:#fff}
+.act.mrg{background:var(--sun);color:#3A2A07}
+.act:disabled{opacity:.35;cursor:not-allowed}
+.tray .hint{font-size:13px;opacity:.8;font-weight:600}
+
+.blocks{display:grid;gap:8px}
+.blockcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#F3F8F4;border:1.5px solid transparent;border-radius:18px;padding:11px 14px;transition:transform .1s, border-color .15s, background .15s}
+.blockcard:hover{background:#EAF4ED}
+.blockcard .em{font-size:24px;width:36px;text-align:center;flex:0 0 36px}
+.blockcard b{display:block;font-size:16px;font-weight:800;letter-spacing:-.02em}
+.blockcard small{color:var(--ink2);font-size:13.5px;font-weight:600}
+.blockcard .len{margin-left:auto;font-size:13px;font-weight:800;color:var(--sage);white-space:nowrap}
+.blockcard.sel{background:#DCEFE2;border-color:var(--sage)}
+.log{margin-top:10px;font-size:13.5px;color:var(--ink2);font-weight:600;min-height:20px}
+
+/* ---------- result screen ---------- */
+.result{max-width:620px;margin:12px auto 0;text-align:center}
+.badge{font-size:clamp(46px,8vw,76px);font-weight:900;letter-spacing:-.055em;line-height:1.04;margin:10px 0 8px}
+.badge.ok{color:var(--sage)}
+.badge.mid{color:var(--sun)}
+.badge.bad{color:var(--coral-d)}
+.result .sub{color:var(--ink2);font-size:18px;font-weight:600;margin:0 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:var(--shadow);text-align:left}
+.rows{display:grid;gap:10px}
+.r{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:700;padding:6px 2px}
+.r span{color:var(--ink2);font-weight:600}
+.r b{font-size:22px;font-weight:900;letter-spacing:-.03em}
+.r.big b{color:var(--coral-d);font-size:30px}
+.shareline{margin-top:16px;background:#FBF4EA;border-radius:18px;padding:14px 16px;font-size:15px;font-weight:700;color:var(--ink);line-height:1.5}
+.btns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{flex:1;min-width:140px;border-radius:999px;padding:16px 20px;font-weight:800;font-size:17px;text-align:center;transition:transform .1s}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--coral);color:#fff;box-shadow:0 10px 22px rgba(242,107,78,.32)}
+.btn.ghost{background:#FBF4EA;color:var(--ink);border:1px solid var(--line)}
+.btn.ink{background:var(--ink);color:#fff}
+.holiday{border:1px dashed var(--line);border-radius:18px;padding:14px 16px}
+.holiday .h{font-size:19px;font-weight:900;letter-spacing:-.02em;display:flex;gap:8px;align-items:center}
+.holiday .h span{font-size:12px;font-weight:800;background:var(--sun-s);color:#8A5E0E;padding:3px 9px;border-radius:999px}
+.holiday p{margin:6px 0 0;font-size:15px;font-weight:600;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;font-weight:700;font-size:15px;padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:all .22s ease;z-index:20;max-width:90vw;text-align:center;box-shadow:0 12px 26px rgba(0,0,0,.22)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{margin-top:26px;text-align:center;color:var(--ink3);font-size:13px;font-weight:600}
+.foot a{color:var(--ink2)}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:1fr;gap:20px;padding-top:10px}
+  .cols{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:14px 14px 40px}
+  .top{margin-bottom:12px}
+  .brand{font-size:18px}
+  .best{font-size:12.5px;padding:7px 11px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .slot{min-height:88px}
+  .board,.panel{border-radius:24px;padding:14px}
+  .stat{padding:11px 14px;border-radius:17px;min-width:0}
+  .stat .val{font-size:23px}
+  .hud{gap:8px}
+  .nerve{flex-basis:100%;order:3}
+  .day{padding:8px 0;border-radius:14px;font-size:13px}
+  .day .d{font-size:16px}
+  h1.title{font-size:62px}
+  .cta{width:100%;padding:17px 24px}
+  .tray .acts{grid-template-columns:1fr 1fr 1fr;gap:6px}
+  .act{padding:11px 4px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><span class="dot">6</span>6시 칼퇴</div>
+    <div class="best" id="bestChip">최고 기록 <b>—</b></div>
+  </header>
+
+  <!-- START -->
+  <section class="screen on" id="scr-start">
+    <div class="hero">
+      <div>
+        <span class="kicker">🕕 16:00 – 18:00 · 하루 3분 캘린더 방어 퍼즐</span>
+        <h1 class="title">6시<br><span>칼퇴</span></h1>
+        <p class="lead">갑툭튀 요청을 막고, 캘린더를 지켜 18:00 정시 퇴근을 사수하라.</p>
+        <button class="cta" id="btnStart">월요일 시작하기 →</button>
+        <div class="notes" id="startNotes"></div>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="n">🛡️</div><div><b>방어 블록을 배치</b><small>집중근무·외근·병원예약을 슬롯에 올리면 그 시간 침입이 자동 차단!</small></div></div>
+        <div class="step"><div class="n">🎯</div><div><b>요청은 거절·이월·묶기</b><small>무조건 거절하면 눈치 게이지가 뚝. 두 요청을 묶으면 콤보로 득점!</small></div></div>
+        <div class="step"><div class="n">🏃</div><div><b>금요일 18:00 칼퇴</b><small>월~금 5일을 버티면 칼퇴 엔딩. 눈치 0이 되면 야근 확정!</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="scr-game">
+    <div class="week" id="week"></div>
+    <div class="hud">
+      <div class="stat score"><div class="lbl">점수</div><div class="val" id="hudScore">0</div></div>
+      <div class="stat combo"><div class="lbl">묶기 콤보</div><div class="val" id="hudCombo">×0</div></div>
+      <div class="stat nerve" id="nerveBox">
+        <div class="row"><div class="lbl">눈치 게이지</div><div class="val" id="hudNerve">70</div></div>
+        <div class="bar"><i id="nerveBar" style="width:70%"></i></div>
+      </div>
+    </div>
+
+    <div class="board">
+      <div class="board-head">
+        <h2 id="dayTitle">월요일 · 16:00 – 18:00</h2>
+        <small id="boardHint">블록을 고르고 슬롯을 눌러 배치</small>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="cols">
+      <div class="panel">
+        <h3>들어온 요청 <small id="reqCount"></small></h3>
+        <div class="reqs" id="reqs"></div>
+      </div>
+      <div class="panel">
+        <h3>방어 카드 <small id="blockCount"></small></h3>
+        <div class="blocks" id="blocks"></div>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+    <div class="tray" id="tray" hidden>
+      <div class="who"><span id="trayWho"></span><span id="trayHint"></span></div>
+      <div class="acts">
+        <button class="act rej" id="actRej">거절하기<small>눈치 −14 · +150</small></button>
+        <button class="act def" id="actDef">내일 이월<small>눈치 −5 · +80</small></button>
+        <button class="act mrg" id="actMrg">묶기<small>눈치 +5 · 콤보!</small></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="scr-result">
+    <div class="result">
+      <div class="badge" id="resBadge">칼퇴 성공!</div>
+      <p class="sub" id="resSub"></p>
+      <div class="card">
+        <div class="rows" id="resRows"></div>
+        <div class="shareline" id="resShare"></div>
+        <div class="btns">
+          <button class="btn ghost" id="btnCopy">한 줄 복사 📋</button>
+          <button class="btn primary" id="btnRetry">다시하기 ↺</button>
+        </div>
+      </div>
+      <div class="foot">© 2026 zciop · MIT License · <a href="https://github.com/zciop/leave-at-six">github.com/zciop/leave-at-six</a></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="leave-at-six:v1";
+var TIMES=["16:00","16:15","16:30","16:45","17:00","17:15","17:30","17:45"];
+var BLOCK_DEFS={
+  focus:{name:"집중근무",emoji:"🎧",len:1,desc:"1칸 · 알림 끄고 몰입"},
+  field:{name:"외근",emoji:"🚶",len:2,desc:"2칸 · 자리에 없음"},
+  clinic:{name:"병원예약",emoji:"🏥",len:1,desc:"1칸 · 반박 불가 사유"}
+};
+var STAGES=[
+  {day:"월",full:"월요일",mood:"주간 세팅 주간",blocks:["focus","focus","field","clinic"],reqs:[
+    {time:0,dur:1,emoji:"☕",title:"잠깐만요 15분",from:"옆자리 선배",heavy:false},
+    {time:1,dur:1,emoji:"🧋",title:"동기 커피챗",from:"신입 동기",heavy:false},
+    {time:3,dur:1,emoji:"📊",title:"팀장님 급한 보고",from:"팀장님",heavy:true},
+    {time:5,dur:2,emoji:"📎",title:"타부서 싱크",from:"기획팀",heavy:true}
+  ]},
+  {day:"화",full:"화요일",mood:"회의가 몰리는 화요일",blocks:["focus","focus","field","clinic"],reqs:[
+    {time:0,dur:1,emoji:"📝",title:"주간회의 자료 수정",from:"팀장님",heavy:false},
+    {time:2,dur:1,emoji:"☕",title:"잠깐만요 15분",from:"옆자리 선배",heavy:false},
+    {time:3,dur:1,emoji:"👀",title:"타팀 코드 리뷰 부탁",from:"개발팀",heavy:false},
+    {time:4,dur:2,emoji:"🚨",title:"임원 보고 리허설",from:"본부장님",heavy:true},
+    {time:6,dur:1,emoji:"📞",title:"고객사 전화",from:"영업팀",heavy:false}
+  ]},
+  {day:"수",full:"수요일",mood:"수요일은 산 넘어 산",blocks:["focus","focus","field","clinic"],reqs:[
+    {time:0,dur:2,emoji:"🗂️",title:"기획서 피드백",from:"기획팀",heavy:true},
+    {time:2,dur:1,emoji:"🧋",title:"동기 커피챗",from:"신입 동기",heavy:false},
+    {time:3,dur:1,emoji:"📌",title:"긴급 버그 문의",from:"운영팀",heavy:false},
+    {time:4,dur:2,emoji:"📊",title:"중간 보고 준비",from:"팀장님",heavy:true},
+    {time:7,dur:1,emoji:"🍰",title:"생일 케이크 컷",from:"옆팀",heavy:false}
+  ]},
+  {day:"목",full:"목요일",mood:"한 주의 고비, 목요일",blocks:["focus","focus","field","clinic"],reqs:[
+    {time:0,dur:1,emoji:"📎",title:"타부서 싱크",from:"기획팀",heavy:false},
+    {time:1,dur:2,emoji:"🚨",title:"임원 보고 자료 재수정",from:"본부장님",heavy:true},
+    {time:3,dur:1,emoji:"☕",title:"잠깐만요 15분",from:"옆자리 선배",heavy:false},
+    {time:4,dur:1,emoji:"👀",title:"후배 질문 폭격",from:"인턴",heavy:false},
+    {time:5,dur:2,emoji:"📊",title:"팀장님 급한 보고",from:"팀장님",heavy:true}
+  ]},
+  {day:"금",full:"금요일",mood:"불금이다, 절대 못 늦춘다",blocks:["focus","focus","field","clinic"],reqs:[
+    {time:0,dur:1,emoji:"📝",title:"주간보고 마감",from:"팀장님",heavy:false},
+    {time:2,dur:1,emoji:"☕",title:"잠깐만요 15분",from:"옆자리 선배",heavy:false},
+    {time:3,dur:2,emoji:"🚨",title:"임원 보고 자료 수정",from:"본부장님",heavy:true},
+    {time:5,dur:1,emoji:"🧋",title:"동기 커피챗",from:"신입 동기",heavy:false},
+    {time:7,dur:1,emoji:"❓",title:"금요일 17:40 질문",from:"팀장님",heavy:true}
+  ]}
+];
+
+var S=null, best=loadBest(), toastT=null;
+
+function loadBest(){
+  try{ var v=JSON.parse(localStorage.getItem(KEY)||"{}"); return {best:v.best||0, cleared:Array.isArray(v.cleared)?v.cleared:[false,false,false,false,false]}; }
+  catch(e){ return {best:0, cleared:[false,false,false,false,false]}; }
+}
+function saveBest(){
+  try{ localStorage.setItem(KEY, JSON.stringify(best)); }catch(e){}
+}
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function fmtTime(i){ return TIMES[i]||"18:00"; }
+function spanTxt(r){ return fmtTime(r.time)+(r.dur>1?"–"+fmtTime(r.time+r.dur):""); }
+function clamp(n,a,b){ return Math.max(a,Math.min(b,n)); }
+
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(toastT); toastT=setTimeout(function(){ t.classList.remove("on"); },1700);
+}
+function show(id){
+  ["scr-start","scr-game","scr-result"].forEach(function(x){ $(x).classList.toggle("on", x===id); });
+  window.scrollTo({top:0,behavior:"instant"});
+}
+
+function refreshStart(){
+  var b=$("bestChip");
+  b.innerHTML = best.best>0 ? ("최고 기록 <b>"+best.best.toLocaleString()+"점</b>") : "최고 기록 <b>—</b>";
+  var done=best.cleared.filter(Boolean).length;
+  $("startNotes").innerHTML = '<span class="pill">🎮 하루 3분 · 5스테이지</span><span class="pill">📱 모바일·PC 모두 OK</span><span class="pill">🏁 칼퇴한 요일 '+done+'/5</span>';
+  $("btnStart").textContent = (best.best>0 ? "다시 도전하기" : "월요일 시작하기") + " →";
+}
+
+function newGame(){
+  S={ stage:0, score:0, nerve:70, combo:0, blocks:[], placed:[], reqs:[], carry:[[],[],[],[],[]], selBlock:null, selReq:null, mergeFrom:null, logMsg:"", over:false, totalMerged:0, totalRejected:0, totalBlocked:0, totalDeferred:0, uid:0 };
+  loadStage(0);
+  show("scr-game");
+}
+
+function loadStage(i){
+  var st=STAGES[i];
+  S.stage=i; S.blocks=st.blocks.map(function(t){return {type:t,used:false};});
+  S.placed=[]; S.selBlock=null; S.selReq=null; S.mergeFrom=null;
+  S.reqs=[];
+  st.reqs.forEach(function(r){ addReq(i,r); });
+  S.carry[i].forEach(function(r){ addReq(i,r,true); });
+  S.carry[i]=[];
+  S.logMsg="";
+  render();
+}
+
+function addReq(stageIdx,r,carried){
+  var q={ id:"r"+(++S.uid), time:r.time, dur:r.dur, emoji:r.emoji, title:(carried?"↪ ":"")+r.title, from:r.from, heavy:!!r.heavy, status:"pending" };
+  S.reqs.push(q);
+}
+
+function pending(){ return S.reqs.filter(function(r){return r.status==="pending";}); }
+function reqById(id){ for(var i=0;i<S.reqs.length;i++) if(S.reqs[i].id===id) return S.reqs[i]; return null; }
+function blockAt(t){ for(var i=0;i<S.placed.length;i++){ var p=S.placed[i]; if(t>=p.start && t<p.start+p.len) return p; } return null; }
+function covered(r){ for(var t=r.time;t<r.time+r.dur;t++){ if(blockAt(t)) return true; } return false; }
+
+function placeBlock(type,start){
+  var def=BLOCK_DEFS[type];
+  var end=start+def.len;
+  if(end>8){ toast("8칸(18:00) 밖으로는 못 놓아요"); return; }
+  for(var t=start;t<end;t++){ if(blockAt(t)){ toast("이미 점유된 슬롯이에요"); return; } }
+  var slot=S.blocks.find(function(b){return b.type===type && !b.used;});
+  if(!slot) return;
+  slot.used=true;
+  S.placed.push({type:type,start:start,len:def.len});
+  S.selBlock=null;
+  var guarded=[];
+  S.reqs.forEach(function(r){ if(r.status==="pending" && covered(r)){ r.status="defended"; S.score+=200; S.nerve=clamp(S.nerve+2,0,100); S.totalBlocked++; guarded.push(r.title); } });
+  S.logMsg = guarded.length ? ("🛡️ "+guarded.join(", ")+" 자동 방어! +200") : (def.emoji+" "+def.name+" 배치 완료");
+  render();
+}
+
+function afterAction(){
+  if(S.nerve<=0){ endGame(false,"야근 확정…", "눈치가 바닥나 퇴근을 못 했어요."); return; }
+  if(pending().length===0){ stageClear(); return; }
+  render();
+}
+
+function doReject(){
+  var r=reqById(S.selReq); if(!r||r.status!=="pending") return;
+  var cost=r.heavy?18:12;
+  S.nerve=clamp(S.nerve-cost,0,100); S.combo=0; S.score+=150; S.totalRejected++;
+  r.status="rejected"; S.selReq=null; S.mergeFrom=null;
+  S.logMsg="🙅 「"+r.title+"」거절 · 눈치 −"+cost;
+  afterAction();
+}
+function doDefer(){
+  var r=reqById(S.selReq); if(!r||r.status!=="pending") return;
+  if(S.stage===4){ toast("금요일은 이월하면 다음 주 월요일이에요… 못 해요!"); return; }
+  S.nerve=clamp(S.nerve-5,0,100); S.score+=80; S.totalDeferred++;
+  S.carry[S.stage+1].push({time:r.time,dur:r.dur,emoji:r.emoji,title:r.title.replace(/^↪ /,""),from:r.from,heavy:r.heavy});
+  r.status="deferred"; S.selReq=null; S.mergeFrom=null;
+  S.logMsg="📅 「"+r.title+"」다음날로 이월 · 눈치 −5";
+  afterAction();
+}
+function doMerge(){
+  var p=pending();
+  if(!S.mergeFrom){
+    if(p.length<2){ toast("묶으려면 대기 중인 요청이 2개 이상 필요해요"); return; }
+    S.mergeFrom=S.selReq;
+    render(); toast("묶을 상대 요청을 하나 더 골라 주세요");
+    return;
+  }
+  if(!S.selReq || S.selReq===S.mergeFrom){ toast("다른 요청을 골라 주세요"); return; }
+  var a=reqById(S.mergeFrom), b=reqById(S.selReq);
+  if(!a||!b||a.status!=="pending"||b.status!=="pending") return;
+  S.combo++; S.totalMerged++;
+  var gain=120*S.combo;
+  S.score+=gain; S.nerve=clamp(S.nerve+5,0,100);
+  a.status="merged"; b.status="merged";
+  S.logMsg="🔗 「"+a.title+"」+「"+b.title+"」묶음! 콤보 ×"+S.combo+" · +"+gain+" · 눈치 +5";
+  S.selReq=null; S.mergeFrom=null;
+  afterAction();
+}
+
+function leaveTimeText(nerve){
+  if(nerve>=85) return "18:00";
+  if(nerve>=60) return "18:10";
+  if(nerve>=35) return "18:20";
+  return "18:30";
+}
+
+function stageClear(){
+  var st=STAGES[S.stage];
+  best.cleared[S.stage]=true;
+  var bonus = S.nerve>=60 ? 100 : 0;
+  S.score += bonus;
+  if(S.score>best.best){ best.best=S.score; }
+  saveBest();
+  if(S.stage===4){ endGame(true); return; }
+  var next=S.stage+1;
+  var ok = S.nerve>=35;
+  S.logMsg="";
+  loadStage(next);
+  toast(st.full+" 무사 퇴근! "+STAGES[next].full+" 시작"+(bonus?" (보너스 +100)":""));
+  S.score+=0;
+}
+
+function endGame(success, badgeOverride, subOverride){
+  S.over=true;
+  var clearedDays = STAGES.filter(function(_,i){ return i<=S.stage; }).length;
+  if(success) clearedDays=5;
+  var badge, sub, cls;
+  var lt=leaveTimeText(S.nerve);
+  if(success && S.nerve>=60){ badge="칼퇴 성공!"; cls="ok"; sub="18:00 정각, 가방 챙기고 일어섰다. 이번 주 완벽한 칼퇴!"; }
+  else if(success){ badge="칼퇴 성공!"; cls="ok"; sub="아슬아슬했지만 18:00 퇴근 사수! 다음 주엔 눈치까지 챙겨 보자."; }
+  else if(!success && badgeOverride){ badge=badgeOverride; cls="bad"; sub=subOverride||""; }
+  else { badge="야근 엔딩…"; cls="bad"; sub="오늘은 21:00 퇴근. 내일은 방어 블록을 더 아껴 써 보자."; }
+  if(success) saveBest();
+
+  var share = "🎮 6시 칼퇴 — "+(success?"칼퇴 성공":"야근 엔딩")+" · "+S.score.toLocaleString()+"점 · 퇴근 "+lt+" · 눈치 "+S.nerve+" · 묶기 콤보 ×"+S.totalMerged+" #6시칼퇴";
+  $("resBadge").className="badge "+cls; $("resBadge").textContent=badge;
+  $("resSub").textContent=sub;
+  var bonusRow = S.nerve*10;
+  var finalScore = success ? S.score+bonusRow : S.score;
+  if(success && finalScore>best.best){ best.best=finalScore; saveBest(); }
+  S.finalScore=finalScore;
+  $("resRows").innerHTML =
+    '<div class="r"><span>요일 클리어</span><b>'+clearedDays+' / 5일</b></div>'+
+    '<div class="r"><span>🛡️ 블록 방어</span><b>'+S.totalBlocked+'건</b></div>'+
+    '<div class="r"><span>🔗 묶기 콤보</span><b>×'+S.totalMerged+'</b></div>'+
+    '<div class="r"><span>🙅 거절 / 📅 이월</span><b>'+S.totalRejected+' / '+S.totalDeferred+'</b></div>'+
+    '<div class="r"><span>🏃 퇴근 시각</span><b>'+lt+'</b></div>'+
+    (success?'<div class="r"><span>🌿 눈치 보너스</span><b>+'+(bonusRow).toLocaleString()+'</b></div>':'')+
+    '<div class="r big"><span>최종 점수</span><b>'+finalScore.toLocaleString()+'점</b></div>';
+  S.shareText = share;
+  $("resShare").textContent=share;
+  $("btnRetry").textContent = success ? "다시하기 ↺" : "다시 도전 ↺";
+  show("scr-result");
+  refreshStart();
+}
+
+/* ---------- render ---------- */
+function render(){
+  var st=STAGES[S.stage];
+  // week pills
+  $("week").innerHTML = STAGES.map(function(d,i){
+    var c = i===S.stage ? "day now" : (best.cleared[i] ? "day done" : "day");
+    return '<div class="'+c+'"><span class="d">'+d.day+'</span>'+(i===S.stage?"오늘":(best.cleared[i]?"칼퇴✓":"·"))+'</div>';
+  }).join("");
+  $("hudScore").textContent=S.score.toLocaleString();
+  $("hudCombo").textContent="×"+S.combo;
+  $("hudNerve").textContent=S.nerve;
+  $("nerveBar").style.width=S.nerve+"%";
+  $("nerveBox").classList.toggle("low", S.nerve<35);
+  $("dayTitle").textContent=st.full+" · 16:00 – 18:00";
+  $("boardHint").textContent = S.selBlock ? (BLOCK_DEFS[S.selBlock].emoji+" "+BLOCK_DEFS[S.selBlock].name+" 놓을 슬롯을 누르세요") : "블록을 고르고 슬롯을 눌러 배치";
+  $("log").textContent = S.logMsg;
+
+  // grid
+  var g="";
+  for(var t=0;t<8;t++){
+    var p=blockAt(t);
+    var cellCls="slot", inner='<span class="fill">비어 있음</span>';
+    if(p){
+      var d=BLOCK_DEFS[p.type];
+      cellCls+=" blocked";
+      inner='<span class="fill"><span class="em">'+d.emoji+'</span> '+esc(d.name)+(d.len>1?' <span class="tag">'+(t-p.start+1)+'/'+d.len+'</span>':'')+'</span>';
+    } else {
+      var r=S.reqs.find(function(x){ return x.status==="pending" && t>=x.time && t<x.time+x.dur; });
+      if(r){
+        cellCls+=" req"+(S.selReq===r.id?" sel":"");
+        inner='<span class="fill"><span class="em">'+r.emoji+'</span> '+esc(r.title)+(r.dur>1?' <span class="tag">'+(t-r.time+1)+'/'+r.dur+'</span>':'')+'</span>';
+      } else {
+        var done=S.reqs.find(function(x){ return x.status!=="pending" && t>=x.time && t<x.time+x.dur; });
+        if(done){
+          cellCls+=" clear";
+          var stTxt={defended:"🛡️ 방어됨",rejected:"🙅 거절",deferred:"📅 이월",merged:"🔗 묶임"}[done.status];
+          inner='<span class="fill">'+stTxt+'</span>';
+        } else cellCls+=" empty";
+      }
+    }
+    if(S.selBlock && !p) cellCls+=" armed";
+    g+='<button type="button" class="'+cellCls+'" data-slot="'+t+'" aria-label="'+fmtTime(t)+' 슬롯"><span class="t">'+fmtTime(t)+'</span>'+inner+'</button>';
+  }
+  $("grid").innerHTML=g;
+
+  // requests
+  var pend=pending();
+  $("reqCount").textContent = pend.length ? (pend.length+"건 대기") : "전부 처리됨";
+  if(pend.length===0){
+    $("reqs").innerHTML='<div class="empty-note">✅ 오늘 요청 모두 정리! 18:00 칼퇴 준비 완료</div>';
+  } else {
+    $("reqs").innerHTML=pend.map(function(r){
+      return '<button type="button" class="reqcard'+(S.selReq===r.id?" sel":"")+(r.heavy?" heavy":"")+'" data-req="'+r.id+'">'+
+        '<span class="em">'+r.emoji+'</span><span><b>'+esc(r.title)+'</b><small>'+esc(r.from)+(r.dur>1?" · "+r.dur+"칸":"")+'</small></span>'+
+        '<span class="when">'+spanTxt(r)+'<i>'+(r.heavy?"중요":"가벼움")+'</i></span></button>';
+    }).join("");
+  }
+
+  // blocks
+  var left=S.blocks.filter(function(b){return !b.used;});
+  $("blockCount").textContent = left.length+"장 남음";
+  if(left.length===0){
+    $("blocks").innerHTML='<div class="empty-note">방어 카드를 다 썼어요. 이제 요청으로 승부!</div>';
+  } else {
+    $("blocks").innerHTML=left.map(function(b){
+      var d=BLOCK_DEFS[b.type];
+      return '<button type="button" class="blockcard'+(S.selBlock===b.type?" sel":"")+'" data-block="'+b.type+'">'+
+        '<span class="em">'+d.emoji+'</span><span><b>'+esc(d.name)+'</b><small>'+esc(d.desc)+'</small></span>'+
+        '<span class="len">'+(d.len===1?"1칸":"2칸")+'</span></button>';
+    }).join("");
+  }
+
+  // tray
+  var sel=reqById(S.selReq);
+  if(sel && sel.status==="pending"){
+    $("tray").hidden=false;
+    $("trayWho").textContent=(S.mergeFrom?"🔗 묶기 대상 선택 중":"고른 요청: "+sel.emoji+" "+sel.title);
+    $("trayHint").textContent = S.mergeFrom ? "목록에서 상대 요청을 누르세요" : (sel.heavy?"중요 요청 · 거절 시 눈치 −18":"눈치 −12");
+    $("actRej").innerHTML='거절하기<small>눈치 −'+(sel.heavy?18:12)+' · +150</small>';
+    $("actDef").disabled=(S.stage===4);
+    $("actDef").innerHTML=(S.stage===4?'금요일 이월 불가':'내일 이월')+'<small>눈치 −5 · +80</small>';
+    $("actMrg").innerHTML=S.mergeFrom?'여기와 묶기':'묶기<small>눈치 +5 · 콤보 ×'+(S.combo+1)+'</small>';
+    $("actMrg").disabled = !S.mergeFrom && pending().length<2;
+  } else {
+    $("tray").hidden=true;
+    S.mergeFrom=null;
+  }
+}
+
+/* ---------- events ---------- */
+$("grid").addEventListener("click", function(e){
+  var b=e.target.closest("[data-slot]"); if(!b||S.over) return;
+  var t=+b.getAttribute("data-slot");
+  if(S.selBlock){ placeBlock(S.selBlock,t); return; }
+  var r=S.reqs.find(function(x){ return x.status==="pending" && t>=x.time && t<x.time+x.dur; });
+  if(r){
+    if(S.mergeFrom){
+      if(S.mergeFrom===r.id){ toast("다른 요청을 골라 주세요"); return; }
+      S.selReq=r.id; doMerge();
+    } else { S.selReq = (S.selReq===r.id? null : r.id); render(); }
+  }
+});
+$("reqs").addEventListener("click", function(e){
+  var b=e.target.closest("[data-req]"); if(!b||S.over) return;
+  var id=b.getAttribute("data-req");
+  if(S.mergeFrom){
+    if(S.mergeFrom===id){ toast("다른 요청을 골라 주세요"); return; }
+    S.selReq=id; doMerge(); return;
+  }
+  S.selReq = (S.selReq===id? null : id);
+  render();
+});
+$("blocks").addEventListener("click", function(e){
+  var b=e.target.closest("[data-block]"); if(!b||S.over) return;
+  var type=b.getAttribute("data-block");
+  S.selBlock = (S.selBlock===type? null : type);
+  render();
+});
+$("actRej").addEventListener("click", doReject);
+$("actDef").addEventListener("click", doDefer);
+$("actMrg").addEventListener("click", doMerge);
+$("btnStart").addEventListener("click", newGame);
+$("btnRetry").addEventListener("click", newGame);
+$("btnCopy").addEventListener("click", function(){
+  var txt=S&&S.shareText?S.shareText:"";
+  function ok(){ toast("한 줄 복사 완료! 📋"); }
+  function fail(){
+    try{
+      var ta=document.createElement("textarea"); ta.value=txt; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); ok();
+    }catch(e){ toast("복사가 안 됐어요. 길게 눌러 복사해 주세요"); }
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok).catch(fail); }
+  else fail();
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape"){ S.selBlock=null; S.selReq=null; S.mergeFrom=null; if(S && !S.over) render(); }
+});
+
+refreshStart();
+window.__leaveAtSix = { state:function(){ return S; }, best:function(){ return best; } };
+})();
+</script>
+</body>
+</html>
