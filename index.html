@@ -403,6 +403,7 @@ function placeBlock(type,start){
   S.reqs.forEach(function(r){ if(r.status==="pending" && covered(r)){ r.status="defended"; S.score+=200; S.nerve=clamp(S.nerve+2,0,100); S.totalBlocked++; guarded.push(r.title); } });
   S.logMsg = guarded.length ? ("🛡️ "+guarded.join(", ")+" 자동 방어! +200") : (def.emoji+" "+def.name+" 배치 완료");
   render();
+  afterAction();
 }
 
 function afterAction(){
